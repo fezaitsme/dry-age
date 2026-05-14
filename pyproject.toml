@@ -1,10 +1,23 @@
 [project]
 name = "dry-age"
 version = "0.1.0"
-description = "Add your description here"
+description = "Set the minimum age of packages installed by supported package managers."
 readme = "README.md"
 requires-python = ">=3.14"
-dependencies = []
+dependencies = [
+    "packaging>=24",
+    "tomlkit>=0.13",
+]
+
+[project.scripts]
+dry-age = "dry_age.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["dry_age"]
 
 [dependency-groups]
 dev = [
@@ -21,3 +34,6 @@ lint-fix = "ruff check --fix ."
 format = "ruff format ."
 typecheck = "pyright"
 check = ["lint", "format", "typecheck", "test"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
