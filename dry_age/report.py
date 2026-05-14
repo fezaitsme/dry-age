@@ -1,8 +1,9 @@
+import dataclasses
+import json
 from collections.abc import Iterable
 
 from dry_age.result import Result, Status
 
-# Width chosen so [uv], [npm], [pnpm] all line up; longer names just wrap.
 _TAG_WIDTH = 6
 
 
@@ -17,3 +18,8 @@ def render_text(results: Iterable[Result]) -> str:
         else:
             lines.append(f"{tag} {version}{r.message}")
     return "\n".join(lines) + ("\n" if lines else "")
+
+
+def render_json(results: Iterable[Result]) -> str:
+    payload = {"tools": [dataclasses.asdict(r) for r in results]}
+    return json.dumps(payload, indent=2)
