@@ -72,7 +72,7 @@ class PoetryTool(Tool):
         else:
             doc = tomlkit.document()
         solver = doc.get("solver")
-        if solver is None or not hasattr(solver, "__setitem__"):
+        if solver is None or not hasattr(solver, "get"):
             solver = tomlkit.table()
             doc["solver"] = solver
         solver["min-release-age"] = int(value)

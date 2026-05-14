@@ -121,6 +121,18 @@ def test_config_path_honors_poetry_config_dir(
     assert PoetryTool().config_path() == tmp_path / "override" / "config.toml"
 
 
+def test_config_path_linux_ignores_empty_poetry_config_dir(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+):
+    monkeypatch.setattr(sys, "platform", "linux")
+    monkeypatch.setenv("POETRY_CONFIG_DIR", "")
+    monkeypatch.delenv("XDG_CONFIG_HOME", raising=False)
+    monkeypatch.setattr(Path, "home", classmethod(lambda _cls: tmp_path))
+    assert (
+        PoetryTool().config_path() == tmp_path / ".config" / "pypoetry" / "config.toml"
+    )
+
+
 def test_read_current_value_returns_none_when_file_missing(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ):
