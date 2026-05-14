@@ -1,5 +1,7 @@
 from dry_age.tools.base import Tool
+from dry_age.tools.npm_tool import NpmTool
+from dry_age.tools.uv_tool import UvTool
 
-REGISTRY: list[Tool] = []
+REGISTRY: list[Tool] = [UvTool(), NpmTool()]
 
-__all__ = ["REGISTRY", "Tool"]
+__all__ = ["REGISTRY", "NpmTool", "Tool", "UvTool"]
