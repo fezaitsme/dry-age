@@ -7,6 +7,7 @@ from dry_age.report import render_json, render_text
 from dry_age.result import Result, Status
 from dry_age.status import gather_status
 from dry_age.tools import REGISTRY
+from dry_age.tools.base import Tool
 
 
 def _positive_int(raw: str) -> int:
@@ -54,7 +55,9 @@ def _build_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def _select_tools(parser: argparse.ArgumentParser, names_csv: str | None):
+def _select_tools(
+    parser: argparse.ArgumentParser, names_csv: str | None
+) -> list[Tool]:
     available = {t.name: t for t in REGISTRY}
     if names_csv is None:
         return list(REGISTRY)
