@@ -66,3 +66,9 @@ def test_text_error_indents_message():
 
 def test_text_empty_list():
     assert render_text([]) == ""
+
+
+def test_text_no_trailing_newline():
+    out = render_text([_r()])
+    assert not out.endswith("\n")
+    assert "wrote exclude-newer" in out

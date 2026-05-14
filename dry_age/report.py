@@ -17,7 +17,7 @@ def render_text(results: Iterable[Result]) -> str:
             lines.append(f"    {r.message}")
         else:
             lines.append(f"{tag} {version}{r.message}")
-    return "\n".join(lines) + ("\n" if lines else "")
+    return "\n".join(lines)
 
 
 def render_json(results: Iterable[Result]) -> str:
