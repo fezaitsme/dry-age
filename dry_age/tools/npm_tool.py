@@ -39,9 +39,6 @@ class NpmTool(Tool):
     min_supported_version: ClassVar[Version] = Version("11.10.0")
     setting_key: ClassVar[str] = "min-release-age"
 
-    def __init__(self) -> None:
-        self._cached_path: Path | None = None
-
     def detect_version(self) -> Version | None:
         proc = _process.run(["npm", "--version"])
         if proc is None or proc.returncode != 0:
@@ -52,18 +49,15 @@ class NpmTool(Tool):
             return None
 
     def config_path(self) -> Path:
-        if self._cached_path is not None:
-            return self._cached_path
         proc = _process.run(["npm", "config", "get", "userconfig"])
         # Treat missing/failing/empty/"undefined" stdout as a fall-through to
         # ~/.npmrc rather than letting Path("") collapse to the cwd.
         if proc is None or proc.returncode != 0:
-            path = Path.home() / ".npmrc"
-        else:
-            raw = proc.stdout.strip()
-            path = Path(raw) if raw and raw != "undefined" else Path.home() / ".npmrc"
-        self._cached_path = path
-        return path
+            return Path.home() / ".npmrc"
+        raw = proc.stdout.strip()
+        if not raw or raw == "undefined":
+            return Path.home() / ".npmrc"
+        return Path(raw)
 
     def read_current_value(self) -> str | None:
         path = self.config_path()

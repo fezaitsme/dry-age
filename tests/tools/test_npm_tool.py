@@ -26,15 +26,6 @@ def test_config_path_from_npm(fake_process, tmp_path: Path):
     assert NpmTool().config_path() == target
 
 
-def test_config_path_cached(fake_process, tmp_path: Path):
-    target = tmp_path / ".npmrc"
-    fake_process.expect(["npm", "config", "get", "userconfig"], stdout=f"{target}\n")
-    tool = NpmTool()
-    first = tool.config_path()
-    second = tool.config_path()
-    assert first == second == target
-
-
 def test_config_path_falls_back_when_npm_returns_empty(
     fake_process, tmp_path: Path, monkeypatch
 ):
