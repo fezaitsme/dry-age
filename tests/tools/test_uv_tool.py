@@ -34,6 +34,15 @@ def test_config_path_windows(monkeypatch: pytest.MonkeyPatch, tmp_path: Path):
     assert UvTool().config_path() == tmp_path / "uv" / "uv.toml"
 
 
+def test_config_path_windows_without_appdata(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+):
+    monkeypatch.setattr(sys, "platform", "win32")
+    monkeypatch.delenv("APPDATA", raising=False)
+    monkeypatch.setattr(Path, "home", classmethod(lambda _cls: tmp_path))
+    assert UvTool().config_path() == tmp_path / "AppData" / "Roaming" / "uv" / "uv.toml"
+
+
 def test_read_current_value_returns_none_when_file_missing(tmp_path: Path, monkeypatch):
     tool = UvTool()
     monkeypatch.setattr(tool, "config_path", lambda: tmp_path / "missing.toml")

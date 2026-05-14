@@ -35,7 +35,8 @@ class UvTool(Tool):
 
     def config_path(self) -> Path:
         if sys.platform == "win32":
-            base = Path(os.environ["APPDATA"])
+            appdata = os.environ.get("APPDATA")
+            base = Path(appdata) if appdata else Path.home() / "AppData" / "Roaming"
         else:
             base = Path.home() / ".config"
         return base / "uv" / "uv.toml"

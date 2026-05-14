@@ -55,12 +55,13 @@ class NpmTool(Tool):
         if self._cached_path is not None:
             return self._cached_path
         proc = _process.run(["npm", "config", "get", "userconfig"])
+        # Treat missing/failing/empty/"undefined" stdout as a fall-through to
+        # ~/.npmrc rather than letting Path("") collapse to the cwd.
         if proc is None or proc.returncode != 0:
-            # Fall back to ~/.npmrc; the apply driver will surface any
-            # downstream failure as ERROR.
             path = Path.home() / ".npmrc"
         else:
-            path = Path(proc.stdout.strip())
+            raw = proc.stdout.strip()
+            path = Path(raw) if raw and raw != "undefined" else Path.home() / ".npmrc"
         self._cached_path = path
         return path
 

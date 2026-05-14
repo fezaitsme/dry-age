@@ -35,6 +35,30 @@ def test_config_path_cached(fake_process, tmp_path: Path):
     assert first == second == target
 
 
+def test_config_path_falls_back_when_npm_returns_empty(
+    fake_process, tmp_path: Path, monkeypatch
+):
+    fake_process.expect(["npm", "config", "get", "userconfig"], stdout="\n")
+    monkeypatch.setattr(Path, "home", classmethod(lambda _cls: tmp_path))
+    assert NpmTool().config_path() == tmp_path / ".npmrc"
+
+
+def test_config_path_falls_back_when_npm_returns_undefined(
+    fake_process, tmp_path: Path, monkeypatch
+):
+    fake_process.expect(["npm", "config", "get", "userconfig"], stdout="undefined\n")
+    monkeypatch.setattr(Path, "home", classmethod(lambda _cls: tmp_path))
+    assert NpmTool().config_path() == tmp_path / ".npmrc"
+
+
+def test_config_path_falls_back_when_npm_missing(
+    fake_process, tmp_path: Path, monkeypatch
+):
+    fake_process.missing(["npm", "config", "get", "userconfig"])
+    monkeypatch.setattr(Path, "home", classmethod(lambda _cls: tmp_path))
+    assert NpmTool().config_path() == tmp_path / ".npmrc"
+
+
 def test_read_current_value_returns_none_when_file_missing(tmp_path: Path, monkeypatch):
     tool = NpmTool()
     monkeypatch.setattr(tool, "config_path", lambda: tmp_path / "missing")
