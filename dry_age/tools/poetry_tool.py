@@ -1,4 +1,6 @@
+import os
 import re
+import sys
 from pathlib import Path
 from typing import ClassVar
 
@@ -28,7 +30,24 @@ class PoetryTool(Tool):
             return None
 
     def config_path(self) -> Path:
-        raise NotImplementedError
+        override = os.environ.get("POETRY_CONFIG_DIR")
+        if override:
+            return Path(override) / "config.toml"
+        if sys.platform == "win32":
+            appdata = os.environ.get("APPDATA")
+            base = Path(appdata) if appdata else Path.home() / "AppData" / "Roaming"
+            return base / "pypoetry" / "config.toml"
+        if sys.platform == "darwin":
+            return (
+                Path.home()
+                / "Library"
+                / "Application Support"
+                / "pypoetry"
+                / "config.toml"
+            )
+        xdg = os.environ.get("XDG_CONFIG_HOME")
+        base = Path(xdg) if xdg else Path.home() / ".config"
+        return base / "pypoetry" / "config.toml"
 
     def read_current_value(self) -> str | None:
         raise NotImplementedError

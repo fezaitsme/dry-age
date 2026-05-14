@@ -1,3 +1,7 @@
+import sys
+from pathlib import Path
+
+import pytest
 from packaging.version import Version
 
 from dry_age.tools.poetry_tool import PoetryTool
@@ -32,3 +36,86 @@ def test_detect_version_returns_none_on_nonzero_exit(fake_process):
 def test_detect_version_returns_none_on_unparsable_output(fake_process):
     fake_process.expect(["poetry", "--version"], stdout="weird output\n")
     assert PoetryTool().detect_version() is None
+
+
+def test_config_path_linux_default(monkeypatch: pytest.MonkeyPatch, tmp_path: Path):
+    monkeypatch.setattr(sys, "platform", "linux")
+    monkeypatch.delenv("POETRY_CONFIG_DIR", raising=False)
+    monkeypatch.delenv("XDG_CONFIG_HOME", raising=False)
+    monkeypatch.setattr(Path, "home", classmethod(lambda _cls: tmp_path))
+    assert (
+        PoetryTool().config_path() == tmp_path / ".config" / "pypoetry" / "config.toml"
+    )
+
+
+def test_config_path_linux_honors_xdg_config_home(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+):
+    monkeypatch.setattr(sys, "platform", "linux")
+    monkeypatch.delenv("POETRY_CONFIG_DIR", raising=False)
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "xdg"))
+    assert PoetryTool().config_path() == tmp_path / "xdg" / "pypoetry" / "config.toml"
+
+
+def test_config_path_linux_ignores_empty_xdg_config_home(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+):
+    monkeypatch.setattr(sys, "platform", "linux")
+    monkeypatch.delenv("POETRY_CONFIG_DIR", raising=False)
+    monkeypatch.setenv("XDG_CONFIG_HOME", "")
+    monkeypatch.setattr(Path, "home", classmethod(lambda _cls: tmp_path))
+    assert (
+        PoetryTool().config_path() == tmp_path / ".config" / "pypoetry" / "config.toml"
+    )
+
+
+def test_config_path_macos(monkeypatch: pytest.MonkeyPatch, tmp_path: Path):
+    monkeypatch.setattr(sys, "platform", "darwin")
+    monkeypatch.delenv("POETRY_CONFIG_DIR", raising=False)
+    monkeypatch.setattr(Path, "home", classmethod(lambda _cls: tmp_path))
+    assert (
+        PoetryTool().config_path()
+        == tmp_path / "Library" / "Application Support" / "pypoetry" / "config.toml"
+    )
+
+
+def test_config_path_windows(monkeypatch: pytest.MonkeyPatch, tmp_path: Path):
+    monkeypatch.setattr(sys, "platform", "win32")
+    monkeypatch.delenv("POETRY_CONFIG_DIR", raising=False)
+    monkeypatch.setenv("APPDATA", str(tmp_path))
+    assert PoetryTool().config_path() == tmp_path / "pypoetry" / "config.toml"
+
+
+def test_config_path_windows_without_appdata(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+):
+    monkeypatch.setattr(sys, "platform", "win32")
+    monkeypatch.delenv("POETRY_CONFIG_DIR", raising=False)
+    monkeypatch.delenv("APPDATA", raising=False)
+    monkeypatch.setattr(Path, "home", classmethod(lambda _cls: tmp_path))
+    assert (
+        PoetryTool().config_path()
+        == tmp_path / "AppData" / "Roaming" / "pypoetry" / "config.toml"
+    )
+
+
+def test_config_path_windows_with_empty_appdata(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+):
+    monkeypatch.setattr(sys, "platform", "win32")
+    monkeypatch.delenv("POETRY_CONFIG_DIR", raising=False)
+    monkeypatch.setenv("APPDATA", "")
+    monkeypatch.setattr(Path, "home", classmethod(lambda _cls: tmp_path))
+    assert (
+        PoetryTool().config_path()
+        == tmp_path / "AppData" / "Roaming" / "pypoetry" / "config.toml"
+    )
+
+
+@pytest.mark.parametrize("platform", ["linux", "darwin", "win32"])
+def test_config_path_honors_poetry_config_dir(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, platform: str
+):
+    monkeypatch.setattr(sys, "platform", platform)
+    monkeypatch.setenv("POETRY_CONFIG_DIR", str(tmp_path / "override"))
+    assert PoetryTool().config_path() == tmp_path / "override" / "config.toml"
