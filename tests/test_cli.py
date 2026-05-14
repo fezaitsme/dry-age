@@ -80,8 +80,9 @@ def test_status_tools_filter(fake_registry, capsys: pytest.CaptureFixture[str]):
 
 
 def test_status_unknown_tool_errors(fake_registry, capsys: pytest.CaptureFixture[str]):
-    code = main(["status", "--tools", "bogus"])
-    assert code == 2
+    with pytest.raises(SystemExit) as exc_info:
+        main(["status", "--tools", "bogus"])
+    assert exc_info.value.code == 2
 
 
 def test_status_json(fake_registry, capsys: pytest.CaptureFixture[str]):
@@ -93,18 +94,21 @@ def test_status_json(fake_registry, capsys: pytest.CaptureFixture[str]):
 
 
 def test_apply_requires_days(fake_registry):
-    code = main(["apply"])
-    assert code == 2
+    with pytest.raises(SystemExit) as exc_info:
+        main(["apply"])
+    assert exc_info.value.code == 2
 
 
 def test_apply_rejects_zero_days(fake_registry):
-    code = main(["apply", "--days", "0"])
-    assert code == 2
+    with pytest.raises(SystemExit) as exc_info:
+        main(["apply", "--days", "0"])
+    assert exc_info.value.code == 2
 
 
 def test_apply_rejects_negative_days(fake_registry):
-    code = main(["apply", "--days", "-3"])
-    assert code == 2
+    with pytest.raises(SystemExit) as exc_info:
+        main(["apply", "--days", "-3"])
+    assert exc_info.value.code == 2
 
 
 def test_apply_writes_value(fake_registry, capsys: pytest.CaptureFixture[str]):

@@ -55,9 +55,7 @@ def _build_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def _select_tools(
-    parser: argparse.ArgumentParser, names_csv: str | None
-) -> list[Tool]:
+def _select_tools(parser: argparse.ArgumentParser, names_csv: str | None) -> list[Tool]:
     available = {t.name: t for t in REGISTRY}
     if names_csv is None:
         return list(REGISTRY)
@@ -76,20 +74,13 @@ def _exit_code(results: list[Result]) -> int:
 
 def main(argv: Sequence[str] | None = None) -> int:
     parser = _build_parser()
-    try:
-        args = parser.parse_args(argv)
-    except SystemExit as exc:
-        # argparse raises SystemExit on usage errors; surface its code as int.
-        return int(exc.code) if isinstance(exc.code, int) else 2
+    args = parser.parse_args(argv)
 
     if args.command is None:
         parser.print_help()
         return 0
 
-    try:
-        tools = _select_tools(parser, args.tools)
-    except SystemExit as exc:
-        return int(exc.code) if isinstance(exc.code, int) else 2
+    tools = _select_tools(parser, args.tools)
 
     if args.command == "status":
         results = [gather_status(t) for t in tools]
