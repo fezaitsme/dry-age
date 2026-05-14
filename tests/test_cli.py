@@ -17,11 +17,9 @@ class _FakeTool(Tool):
     def __init__(
         self,
         *,
-        name: str = "fake",
         version: Version | None = Version("1.5.0"),
         current: str | None = None,
     ) -> None:
-        self.name = name  # type: ignore[misc]
         self._version = version
         self._current = current
         self.writes: list[str] = []
@@ -43,11 +41,17 @@ class _FakeTool(Tool):
         self._current = value
 
 
+def _named(name: str, **kwargs) -> _FakeTool:
+    """Build a _FakeTool subclass whose `name` ClassVar is set properly."""
+    cls = type(f"_FakeTool_{name}", (_FakeTool,), {"name": name})
+    return cls(**kwargs)
+
+
 @pytest.fixture
 def fake_registry(monkeypatch: pytest.MonkeyPatch):
     import dry_age.cli as cli_mod
 
-    tools = [_FakeTool(name="alpha"), _FakeTool(name="beta")]
+    tools = [_named("alpha"), _named("beta")]
     monkeypatch.setattr(cli_mod, "REGISTRY", tools)
     return tools
 
@@ -138,10 +142,12 @@ def test_exit_1_when_any_tool_errors(monkeypatch: pytest.MonkeyPatch, capsys):
     import dry_age.cli as cli_mod
 
     class _Boom(_FakeTool):
+        name: ClassVar[str] = "boom"
+
         def write_value(self, value):
             raise PermissionError("denied")
 
-    monkeypatch.setattr(cli_mod, "REGISTRY", [_Boom(name="boom")])
+    monkeypatch.setattr(cli_mod, "REGISTRY", [_Boom()])
     code = main(["apply", "--days", "7"])
     assert code == 1
 
@@ -149,6 +155,6 @@ def test_exit_1_when_any_tool_errors(monkeypatch: pytest.MonkeyPatch, capsys):
 def test_exit_0_when_not_installed(monkeypatch: pytest.MonkeyPatch, capsys):
     import dry_age.cli as cli_mod
 
-    monkeypatch.setattr(cli_mod, "REGISTRY", [_FakeTool(name="missing", version=None)])
+    monkeypatch.setattr(cli_mod, "REGISTRY", [_named("missing", version=None)])
     code = main(["apply", "--days", "7"])
     assert code == 0
