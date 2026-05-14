@@ -173,3 +173,73 @@ def test_format_value():
     tool = PoetryTool()
     assert tool.format_value(7) == "7"
     assert tool.format_value(1) == "1"
+
+
+def test_write_value_creates_file(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    cfg = tmp_path / "nested" / "config.toml"
+    tool = PoetryTool()
+    monkeypatch.setattr(tool, "config_path", lambda: cfg)
+    tool.write_value("7")
+    text = cfg.read_text(encoding="utf-8")
+    assert "[solver]" in text
+    assert "min-release-age = 7" in text
+
+
+def test_write_value_preserves_other_tables_and_comments(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    cfg = tmp_path / "config.toml"
+    cfg.write_text(
+        "# user-managed config\n[experimental]\nsystem-git-client = true\n",
+        encoding="utf-8",
+    )
+    tool = PoetryTool()
+    monkeypatch.setattr(tool, "config_path", lambda: cfg)
+    tool.write_value("7")
+    text = cfg.read_text(encoding="utf-8")
+    assert "# user-managed config" in text
+    assert "[experimental]" in text
+    assert "system-git-client = true" in text
+    assert "[solver]" in text
+    assert "min-release-age = 7" in text
+
+
+def test_write_value_updates_existing_table_form_in_place(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    cfg = tmp_path / "config.toml"
+    cfg.write_text("[solver]\nmin-release-age = 14\n", encoding="utf-8")
+    tool = PoetryTool()
+    monkeypatch.setattr(tool, "config_path", lambda: cfg)
+    tool.write_value("7")
+    text = cfg.read_text(encoding="utf-8")
+    assert "min-release-age = 7" in text
+    assert "14" not in text
+    assert text.count("min-release-age") == 1
+
+
+def test_write_value_preserves_top_level_dotted_form(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    cfg = tmp_path / "config.toml"
+    cfg.write_text("solver.min-release-age = 14\n", encoding="utf-8")
+    tool = PoetryTool()
+    monkeypatch.setattr(tool, "config_path", lambda: cfg)
+    tool.write_value("7")
+    text = cfg.read_text(encoding="utf-8")
+    assert "solver.min-release-age = 7" in text
+    assert "14" not in text
+    assert text.count("min-release-age") == 1
+    assert "[solver]" not in text
+
+
+def test_write_value_writes_integer_not_string(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    cfg = tmp_path / "config.toml"
+    tool = PoetryTool()
+    monkeypatch.setattr(tool, "config_path", lambda: cfg)
+    tool.write_value("7")
+    text = cfg.read_text(encoding="utf-8")
+    assert "min-release-age = 7" in text
+    assert 'min-release-age = "7"' not in text

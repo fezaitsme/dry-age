@@ -8,6 +8,7 @@ import tomlkit
 from packaging.version import InvalidVersion, Version
 
 import dry_age.process as _process
+from dry_age.atomic_write import write_text_atomic
 from dry_age.tools.base import Tool
 
 _VERSION_LINE = re.compile(r"Poetry \(version\s+(\S+?)\)")
@@ -65,4 +66,14 @@ class PoetryTool(Tool):
         return str(days)
 
     def write_value(self, value: str) -> None:
-        raise NotImplementedError
+        path = self.config_path()
+        if path.exists():
+            doc = tomlkit.parse(path.read_text(encoding="utf-8"))
+        else:
+            doc = tomlkit.document()
+        solver = doc.get("solver")
+        if solver is None or not hasattr(solver, "__setitem__"):
+            solver = tomlkit.table()
+            doc["solver"] = solver
+        solver["min-release-age"] = int(value)
+        write_text_atomic(path, tomlkit.dumps(doc))
