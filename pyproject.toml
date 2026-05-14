@@ -37,3 +37,8 @@ check = ["lint", "format", "typecheck", "test"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[tool.pyright]
+venvPath = "."
+venv = ".venv"
+include = ["dry_age", "tests"]
