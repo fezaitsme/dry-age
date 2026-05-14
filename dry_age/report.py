@@ -4,7 +4,7 @@ from collections.abc import Iterable
 
 from dry_age.result import Result, Status
 
-_TAG_WIDTH = 6
+_TAG_WIDTH = 8
 
 
 def render_text(results: Iterable[Result]) -> str:
