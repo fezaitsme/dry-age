@@ -18,8 +18,9 @@ does the enforcing; dry-age just sets the policy.
 
 | Tool | Setting key       | Min tool version | Value form         | User config file                                                |
 | ---- | ----------------- | ---------------- | ------------------ | --------------------------------------------------------------- |
-| uv   | `exclude-newer`   | `0.9.17`         | `"N days"`         | `~/.config/uv/uv.toml` (Linux/macOS) · `%APPDATA%\uv\uv.toml`   |
-| npm  | `min-release-age` | `11.10.0`        | bare integer `N`   | `~/.npmrc` (path from `npm config get userconfig`)              |
+| uv   | `exclude-newer`          | `0.9.17` | `"N days"`       | `~/.config/uv/uv.toml` (Linux/macOS) · `%APPDATA%\uv\uv.toml`                                                                                        |
+| npm  | `min-release-age`        | `11.10.0` | bare integer `N` | `~/.npmrc` (path from `npm config get userconfig`)                                                                                                     |
+| poetry | `solver.min-release-age` | `2.4.0` | bare integer `N` | `~/.config/pypoetry/config.toml` (Linux/XDG) · `~/Library/Application Support/pypoetry/config.toml` (macOS) · `%APPDATA%\pypoetry\config.toml` (Windows). Honors `POETRY_CONFIG_DIR`. |
 
 Tools below the minimum version produce an `UPGRADE_REQUIRED` result and
 are skipped — dry-age does not attempt to upgrade them for you.
@@ -51,8 +52,9 @@ uv run dry-age status
 ```
 
 ```
-[uv]   v0.9.18 exclude-newer unset in /home/jens/.config/uv/uv.toml
-[npm]  v11.10.0 min-release-age unset in /home/jens/.npmrc
+[uv]     v0.9.18 exclude-newer unset in /home/jens/.config/uv/uv.toml
+[npm]    v11.10.0 min-release-age unset in /home/jens/.npmrc
+[poetry] v2.4.1 solver.min-release-age unset in /home/jens/.config/pypoetry/config.toml
 ```
 
 Preview what an apply would do:
@@ -62,8 +64,9 @@ uv run dry-age apply --days 7 --dry-run
 ```
 
 ```
-[uv]   v0.9.18 would write exclude-newer = '7 days' in /home/jens/.config/uv/uv.toml
-[npm]  v11.10.0 would write min-release-age = '7' in /home/jens/.npmrc
+[uv]     v0.9.18 would write exclude-newer = '7 days' in /home/jens/.config/uv/uv.toml
+[npm]    v11.10.0 would write min-release-age = '7' in /home/jens/.npmrc
+[poetry] v2.4.1 would write solver.min-release-age = '7' in /home/jens/.config/pypoetry/config.toml
 ```
 
 Write the setting:
@@ -73,8 +76,9 @@ uv run dry-age apply --days 7
 ```
 
 ```
-[uv]   v0.9.18 wrote exclude-newer = '7 days' to /home/jens/.config/uv/uv.toml
-[npm]  v11.10.0 wrote min-release-age = '7' to /home/jens/.npmrc
+[uv]     v0.9.18 wrote exclude-newer = '7 days' to /home/jens/.config/uv/uv.toml
+[npm]    v11.10.0 wrote min-release-age = '7' to /home/jens/.npmrc
+[poetry] v2.4.1 wrote solver.min-release-age = '7' to /home/jens/.config/pypoetry/config.toml
 ```
 
 Re-running with the same value is a no-op. Re-running with a different
@@ -83,21 +87,21 @@ if you really mean it:
 
 ```sh
 $ uv run dry-age apply --days 14
-[uv]   v0.9.18 exclude-newer is currently '7 days'; re-run with --force to overwrite with '14 days'
+[uv]     v0.9.18 exclude-newer is currently '7 days'; re-run with --force to overwrite with '14 days'
 
 $ uv run dry-age apply --days 14 --force
-[uv]   v0.9.18 overwrote exclude-newer = '14 days' to /home/jens/.config/uv/uv.toml
+[uv]     v0.9.18 overwrote exclude-newer = '14 days' to /home/jens/.config/uv/uv.toml
 ```
 
 ## Commands and flags
 
 ```
-dry-age status [--tools uv,npm] [--json]
-dry-age apply --days N [--tools uv,npm] [--force] [--dry-run] [--json]
+dry-age status [--tools uv,npm,poetry] [--json]
+dry-age apply --days N [--tools uv,npm,poetry] [--force] [--dry-run] [--json]
 ```
 
 - `--days N` — positive integer; required for `apply`.
-- `--tools uv,npm` — comma-separated subset of supported tools. Default
+- `--tools uv,npm,poetry` — comma-separated subset of supported tools. Default
   is all registered tools.
 - `--force` — overwrite an existing value that differs from the target.
 - `--dry-run` — run the full decision tree but do not write anything.
