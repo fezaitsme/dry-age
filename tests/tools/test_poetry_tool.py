@@ -167,3 +167,9 @@ def test_read_current_value_returns_string_from_dotted_form(
     tool = PoetryTool()
     monkeypatch.setattr(tool, "config_path", lambda: cfg)
     assert tool.read_current_value() == "7"
+
+
+def test_format_value():
+    tool = PoetryTool()
+    assert tool.format_value(7) == "7"
+    assert tool.format_value(1) == "1"
