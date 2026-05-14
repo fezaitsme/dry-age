@@ -25,12 +25,10 @@ can be added later without changing the CLI or driver code.
 
 | Tool | Setting key       | Min tool version | Value form on disk           | User config path (Linux/macOS)    | User config path (Windows)            |
 | ---- | ----------------- | ---------------- | ---------------------------- | --------------------------------- | -------------------------------------- |
-| uv   | `exclude-newer`   | `0.7.0`*         | duration string, e.g. `"7 days"` | `~/.config/uv/uv.toml`        | `%APPDATA%\uv\uv.toml`                 |
+| uv   | `exclude-newer`   | `0.9.17`         | duration string, e.g. `"7 days"` | `~/.config/uv/uv.toml`        | `%APPDATA%\uv\uv.toml`                 |
 | npm  | `min-release-age` | `11.10.0`        | bare integer, e.g. `7`       | `~/.npmrc` (from `npm config get userconfig`) | `%USERPROFILE%\.npmrc` (from `npm config get userconfig`) |
 
-\* The uv minimum is a placeholder. The first uv version to accept relative
-duration strings in `exclude-newer` must be verified against the upstream
-`astral-sh/uv` changelog during implementation and the constant updated.
+uv 0.9.17 (released 2025-12-09, PR [#16814](https://github.com/astral-sh/uv/pull/16814)) is the first release to accept relative duration strings (e.g. `"7 days"`) in `exclude-newer`.
 
 The "user config" scope is the one `npm config set` writes to by default
 and the one uv documents for user-level defaults. Machine-wide / "global"
@@ -188,9 +186,9 @@ class Tool(ABC):
 - **`detect_version()`** — `run(["uv", "--version"])`. Parse stdout like
   `uv 0.10.8 (a1b2c3d 2026-03-03)`. Return `Version("0.10.8")`.
   Return `None` on `which()` miss or non-zero exit.
-- **`min_supported_version`** — pinned to the first uv release that
-  accepts relative duration strings. Placeholder `Version("0.7.0")`;
-  verified against the upstream changelog during implementation.
+- **`min_supported_version`** — `Version("0.9.17")`, the first uv release
+  that accepts relative duration strings in `exclude-newer`
+  (astral-sh/uv CHANGELOG 0.9.17, 2025-12-09, PR #16814).
 - **`setting_key`** — `"exclude-newer"`.
 - **`config_path()`** — `Path(os.environ["APPDATA"]) / "uv" / "uv.toml"`
   on Windows; `Path.home() / ".config" / "uv" / "uv.toml"` otherwise.

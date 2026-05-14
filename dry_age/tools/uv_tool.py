@@ -16,11 +16,9 @@ _VERSION_LINE = re.compile(r"^uv\s+(\S+)")
 
 class UvTool(Tool):
     name: ClassVar[str] = "uv"
-    # Placeholder pinned to the first uv release accepting duration strings
-    # in exclude-newer. Verify against astral-sh/uv changelog and adjust
-    # if needed; the protocol guarantees a string comparison so the exact
-    # floor only affects the upgrade-required threshold.
-    min_supported_version: ClassVar[Version] = Version("0.7.0")
+    # First uv release with relative-duration support for exclude-newer
+    # (astral-sh/uv CHANGELOG 0.9.17, released 2025-12-09, PR #16814).
+    min_supported_version: ClassVar[Version] = Version("0.9.17")
     setting_key: ClassVar[str] = "exclude-newer"
 
     def detect_version(self) -> Version | None:

@@ -86,6 +86,6 @@ def test_write_value_preserves_other_keys_and_comments(tmp_path: Path, monkeypat
 
 
 def test_min_supported_version_attribute():
-    assert isinstance(UvTool.min_supported_version, Version)
+    assert UvTool.min_supported_version == Version("0.9.17")
     assert UvTool.setting_key == "exclude-newer"
     assert UvTool.name == "uv"
