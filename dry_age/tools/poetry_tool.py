@@ -4,6 +4,7 @@ import sys
 from pathlib import Path
 from typing import ClassVar
 
+import tomlkit
 from packaging.version import InvalidVersion, Version
 
 import dry_age.process as _process
@@ -50,7 +51,15 @@ class PoetryTool(Tool):
         return base / "pypoetry" / "config.toml"
 
     def read_current_value(self) -> str | None:
-        raise NotImplementedError
+        path = self.config_path()
+        if not path.exists():
+            return None
+        doc = tomlkit.parse(path.read_text(encoding="utf-8"))
+        solver = doc.get("solver")
+        if solver is None or not hasattr(solver, "get"):
+            return None
+        value = solver.get("min-release-age")
+        return None if value is None else str(value)
 
     def format_value(self, days: int) -> str:
         raise NotImplementedError

@@ -119,3 +119,51 @@ def test_config_path_honors_poetry_config_dir(
     monkeypatch.setattr(sys, "platform", platform)
     monkeypatch.setenv("POETRY_CONFIG_DIR", str(tmp_path / "override"))
     assert PoetryTool().config_path() == tmp_path / "override" / "config.toml"
+
+
+def test_read_current_value_returns_none_when_file_missing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    tool = PoetryTool()
+    monkeypatch.setattr(tool, "config_path", lambda: tmp_path / "missing.toml")
+    assert tool.read_current_value() is None
+
+
+def test_read_current_value_returns_none_when_solver_table_missing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    cfg = tmp_path / "config.toml"
+    cfg.write_text("[experimental]\nfoo = true\n", encoding="utf-8")
+    tool = PoetryTool()
+    monkeypatch.setattr(tool, "config_path", lambda: cfg)
+    assert tool.read_current_value() is None
+
+
+def test_read_current_value_returns_none_when_key_missing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    cfg = tmp_path / "config.toml"
+    cfg.write_text("[solver]\nlazy-wheel = true\n", encoding="utf-8")
+    tool = PoetryTool()
+    monkeypatch.setattr(tool, "config_path", lambda: cfg)
+    assert tool.read_current_value() is None
+
+
+def test_read_current_value_returns_string_from_table_form(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    cfg = tmp_path / "config.toml"
+    cfg.write_text("[solver]\nmin-release-age = 7\n", encoding="utf-8")
+    tool = PoetryTool()
+    monkeypatch.setattr(tool, "config_path", lambda: cfg)
+    assert tool.read_current_value() == "7"
+
+
+def test_read_current_value_returns_string_from_dotted_form(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    cfg = tmp_path / "config.toml"
+    cfg.write_text("solver.min-release-age = 7\n", encoding="utf-8")
+    tool = PoetryTool()
+    monkeypatch.setattr(tool, "config_path", lambda: cfg)
+    assert tool.read_current_value() == "7"
