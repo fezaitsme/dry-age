@@ -4,7 +4,7 @@
 
 **Always use `uv` — never bare `python` / `python3` / `pip`.**
 
-- Run the app:     `uv run python main.py`
+- Run the app:     `uv run dry-age`
 - One-off scripts: `uv run python -c "..."` or `uv run python path/to/script.py`
 - REPL:            `uv run python`
 - Add a dep:       `uv add <pkg>`  (dev: `uv add --group dev <pkg>`)
