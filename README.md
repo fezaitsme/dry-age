@@ -21,6 +21,7 @@ does the enforcing; dry-age just sets the policy.
 | uv   | `exclude-newer`          | `0.9.17` | `"N days"`       | `~/.config/uv/uv.toml` (Linux/macOS) · `%APPDATA%\uv\uv.toml`                                                                                        |
 | npm  | `min-release-age`        | `11.10.0` | bare integer `N` | `~/.npmrc` (path from `npm config get userconfig`)                                                                                                     |
 | poetry | `solver.min-release-age` | `2.4.0` | bare integer `N` | `~/.config/pypoetry/config.toml` (Linux/XDG) · `~/Library/Application Support/pypoetry/config.toml` (macOS) · `%APPDATA%\pypoetry\config.toml` (Windows). Honors `POETRY_CONFIG_DIR`. |
+| bun  | `install.minimumReleaseAge` | `1.3.0` | integer seconds (days × 86400) | `~/.bunfig.toml` (honors `XDG_CONFIG_HOME`). |
 
 Tools below the minimum version produce an `UPGRADE_REQUIRED` result and
 are skipped — dry-age does not attempt to upgrade them for you.
@@ -55,6 +56,7 @@ uv run dry-age status
 [uv]     v0.9.18 exclude-newer unset in /home/jens/.config/uv/uv.toml
 [npm]    v11.10.0 min-release-age unset in /home/jens/.npmrc
 [poetry] v2.4.1 solver.min-release-age unset in /home/jens/.config/pypoetry/config.toml
+[bun]    v1.3.0 install.minimumReleaseAge unset in /home/jens/.bunfig.toml
 ```
 
 Preview what an apply would do:
@@ -67,6 +69,7 @@ uv run dry-age apply --days 7 --dry-run
 [uv]     v0.9.18 would write exclude-newer = '7 days' in /home/jens/.config/uv/uv.toml
 [npm]    v11.10.0 would write min-release-age = '7' in /home/jens/.npmrc
 [poetry] v2.4.1 would write solver.min-release-age = '7' in /home/jens/.config/pypoetry/config.toml
+[bun]    v1.3.0 would write install.minimumReleaseAge = '604800' in /home/jens/.bunfig.toml
 ```
 
 Write the setting:
@@ -79,6 +82,7 @@ uv run dry-age apply --days 7
 [uv]     v0.9.18 wrote exclude-newer = '7 days' to /home/jens/.config/uv/uv.toml
 [npm]    v11.10.0 wrote min-release-age = '7' to /home/jens/.npmrc
 [poetry] v2.4.1 wrote solver.min-release-age = '7' to /home/jens/.config/pypoetry/config.toml
+[bun]    v1.3.0 wrote install.minimumReleaseAge = '604800' to /home/jens/.bunfig.toml
 ```
 
 Re-running with the same value is a no-op. Re-running with a different
@@ -96,12 +100,12 @@ $ uv run dry-age apply --days 14 --force
 ## Commands and flags
 
 ```
-dry-age status [--tools uv,npm,poetry] [--json]
-dry-age apply --days N [--tools uv,npm,poetry] [--force] [--dry-run] [--json]
+dry-age status [--tools uv,npm,poetry,bun] [--json]
+dry-age apply --days N [--tools uv,npm,poetry,bun] [--force] [--dry-run] [--json]
 ```
 
 - `--days N` — positive integer; required for `apply`.
-- `--tools uv,npm,poetry` — comma-separated subset of supported tools. Default
+- `--tools uv,npm,poetry,bun` — comma-separated subset of supported tools. Default
   is all registered tools.
 - `--force` — overwrite an existing value that differs from the target.
 - `--dry-run` — run the full decision tree but do not write anything.
