@@ -53,7 +53,7 @@ class BunTool(Tool):
         else:
             doc = tomlkit.document()
         install = doc.get("install")
-        if install is None or not hasattr(install, "__setitem__"):
+        if install is None or not hasattr(install, "get"):
             install = tomlkit.table()
             doc["install"] = install
         install["minimumReleaseAge"] = int(value)
