@@ -2,6 +2,7 @@ import os
 from pathlib import Path
 from typing import ClassVar
 
+import tomlkit
 from packaging.version import InvalidVersion, Version
 
 import dry_age.process as _process
@@ -31,7 +32,15 @@ class BunTool(Tool):
         return Path.home() / ".bunfig.toml"
 
     def read_current_value(self) -> str | None:
-        raise NotImplementedError
+        path = self.config_path()
+        if not path.exists():
+            return None
+        doc = tomlkit.parse(path.read_text(encoding="utf-8"))
+        install = doc.get("install")
+        if install is None or not hasattr(install, "get"):
+            return None
+        value = install.get("minimumReleaseAge")
+        return None if value is None else str(value)
 
     def format_value(self, days: int) -> str:
         raise NotImplementedError

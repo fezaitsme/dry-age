@@ -62,3 +62,51 @@ def test_config_path_windows_default(monkeypatch: pytest.MonkeyPatch, tmp_path: 
     monkeypatch.delenv("XDG_CONFIG_HOME", raising=False)
     monkeypatch.setattr(Path, "home", classmethod(lambda _cls: tmp_path))
     assert BunTool().config_path() == tmp_path / ".bunfig.toml"
+
+
+def test_read_current_value_returns_none_when_file_missing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    tool = BunTool()
+    monkeypatch.setattr(tool, "config_path", lambda: tmp_path / "missing.toml")
+    assert tool.read_current_value() is None
+
+
+def test_read_current_value_returns_none_when_install_table_missing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    cfg = tmp_path / ".bunfig.toml"
+    cfg.write_text('[run]\nbun = "1.3.0"\n', encoding="utf-8")
+    tool = BunTool()
+    monkeypatch.setattr(tool, "config_path", lambda: cfg)
+    assert tool.read_current_value() is None
+
+
+def test_read_current_value_returns_none_when_key_missing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    cfg = tmp_path / ".bunfig.toml"
+    cfg.write_text("[install]\nother = true\n", encoding="utf-8")
+    tool = BunTool()
+    monkeypatch.setattr(tool, "config_path", lambda: cfg)
+    assert tool.read_current_value() is None
+
+
+def test_read_current_value_returns_string_from_table_form(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    cfg = tmp_path / ".bunfig.toml"
+    cfg.write_text("[install]\nminimumReleaseAge = 604800\n", encoding="utf-8")
+    tool = BunTool()
+    monkeypatch.setattr(tool, "config_path", lambda: cfg)
+    assert tool.read_current_value() == "604800"
+
+
+def test_read_current_value_returns_string_from_dotted_form(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    cfg = tmp_path / ".bunfig.toml"
+    cfg.write_text("install.minimumReleaseAge = 604800\n", encoding="utf-8")
+    tool = BunTool()
+    monkeypatch.setattr(tool, "config_path", lambda: cfg)
+    assert tool.read_current_value() == "604800"
