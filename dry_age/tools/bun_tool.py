@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 from typing import ClassVar
 
@@ -24,7 +25,10 @@ class BunTool(Tool):
             return None
 
     def config_path(self) -> Path:
-        raise NotImplementedError
+        xdg = os.environ.get("XDG_CONFIG_HOME")
+        if xdg:
+            return Path(xdg) / ".bunfig.toml"
+        return Path.home() / ".bunfig.toml"
 
     def read_current_value(self) -> str | None:
         raise NotImplementedError
