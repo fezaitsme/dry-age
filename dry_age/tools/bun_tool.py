@@ -6,6 +6,7 @@ import tomlkit
 from packaging.version import InvalidVersion, Version
 
 import dry_age.process as _process
+from dry_age.atomic_write import write_text_atomic
 from dry_age.tools.base import Tool
 
 
@@ -46,4 +47,14 @@ class BunTool(Tool):
         return str(days * self._SECONDS_PER_DAY)
 
     def write_value(self, value: str) -> None:
-        raise NotImplementedError
+        path = self.config_path()
+        if path.exists():
+            doc = tomlkit.parse(path.read_text(encoding="utf-8"))
+        else:
+            doc = tomlkit.document()
+        install = doc.get("install")
+        if install is None or not hasattr(install, "__setitem__"):
+            install = tomlkit.table()
+            doc["install"] = install
+        install["minimumReleaseAge"] = int(value)
+        write_text_atomic(path, tomlkit.dumps(doc))
