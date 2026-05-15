@@ -1,8 +1,9 @@
 from pathlib import Path
 from typing import ClassVar
 
-from packaging.version import Version
+from packaging.version import InvalidVersion, Version
 
+import dry_age.process as _process
 from dry_age.tools.base import Tool
 
 
@@ -14,7 +15,13 @@ class BunTool(Tool):
     _SECONDS_PER_DAY: ClassVar[int] = 86_400
 
     def detect_version(self) -> Version | None:
-        raise NotImplementedError
+        proc = _process.run(["bun", "--version"])
+        if proc is None or proc.returncode != 0:
+            return None
+        try:
+            return Version(proc.stdout.strip())
+        except InvalidVersion:
+            return None
 
     def config_path(self) -> Path:
         raise NotImplementedError
