@@ -43,7 +43,7 @@ class BunTool(Tool):
         return None if value is None else str(value)
 
     def format_value(self, days: int) -> str:
-        raise NotImplementedError
+        return str(days * self._SECONDS_PER_DAY)
 
     def write_value(self, value: str) -> None:
         raise NotImplementedError

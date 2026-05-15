@@ -110,3 +110,10 @@ def test_read_current_value_returns_string_from_dotted_form(
     tool = BunTool()
     monkeypatch.setattr(tool, "config_path", lambda: cfg)
     assert tool.read_current_value() == "604800"
+
+
+def test_format_value_converts_days_to_seconds():
+    tool = BunTool()
+    assert tool.format_value(1) == "86400"
+    assert tool.format_value(7) == "604800"
+    assert tool.format_value(30) == "2592000"
