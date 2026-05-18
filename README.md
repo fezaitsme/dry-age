@@ -30,6 +30,12 @@ Missing tools produce a `NOT_INSTALLED` result and are skipped silently;
 dry-age is safe to run on a machine that only has one of the supported
 package managers.
 
+## Unsupported Tools
+
+- **Deno**: only has a project config
+- **pnpm**: pnpm already have a default config for 1 day
+- **pdm**: has `--exclude-newer` in cli usage but no global config.
+
 ## Install
 
 The project is not yet published. To use it from a checkout:
